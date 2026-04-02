@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE SINGULARITY | TO YOU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            color: #fff;
+            font-family: 'Space Mono', monospace;
+            overflow: hidden;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1;
+        }
+
+        .interface {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.8) 100%);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .glitch-title {
+            font-size: clamp(2rem, 10vw, 6rem);
+            font-weight: 700;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .decrypt-text {
+            font-size: 1.2rem;
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff;
+            min-height: 1.5em;
+            max-width: 600px;
+        }
+
+        .trigger-btn {
+            margin-top: 50px;
+            background: transparent;
+            color: #fff;
+            border: 1px solid #fff;
+            padding: 15px 40px;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 5px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .trigger-btn:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 30px #fff;
+        }
+
+        /* Scanline effect */
+        .interface::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 100;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="interface">
+        <div class="glitch-title" id="main-title">E N T I T Y</div>
+        <div class="decrypt-text" id="messenger">AWAITING AUTHORIZATION...</div>
+        <button class="trigger-btn" onclick="initiateSequence()">UNLOCK UNIVERSE</button>
+    </div>
+
+    <script>
+        // --- Generative Background (Starfield/Nebula) ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        window.onmousemove = (e) => { mouse.x = e.x; mouse.y = e.y; };
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (mouse.x) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 150) {
+                        this.x -= dx/50;
+                        this.y -= dy/50;
+                    }
+                }
+                if(this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 200; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        init(); animate();
+
+        // --- Decrypt Text Logic ---
+        const letters = "ABCILYDEFGHIJKLMN0123456789!@#$%^&*()_+";
+        function decrypt(targetElement, finalWord) {
+            let iteration = 0;
+            const interval = setInterval(() => {
+                targetElement.innerText = finalWord.split("")
+                    .map((letter, index) => {
+                        if(index < iteration) return finalWord[index];
+                        return letters[Math.floor(Math.random() * 36)];
+                    }).join("");
+                
+                if(iteration >= finalWord.length) clearInterval(interval);
+                iteration += 1 / 3;
+            }, 30);
+        }
+
+        // --- Sequence Control ---
+        let currentStep = 0;
+        const messages = [
+            "SCANNING HEARTBEAT... SUCCESS.",
+            "TARGET IDENTIFIED: THE MOST BEAUTIFUL GIRL IN THE WORLD(PANI).",
+            "HAPPY BIRTHDAY, MY KUCIL.",
+            "I LOVE YOU MORE THAN ANYTHING SAAYANG.",
+            "FOREVER = TRUE;"
+        ];
+
+        function initiateSequence() {
+            const title = document.getElementById('main-title');
+            const messenger = document.getElementById('messenger');
+            const btn = document.querySelector('.trigger-btn');
+
+            if(currentStep === 0) {
+                decrypt(title, "HAPPY BIRTHDAY SAYANG");
+                btn.innerText = "CONTINUE";
+            }
+            
+            if(currentStep < messages.length) {
+                decrypt(messenger, messages[currentStep]);
+                currentStep++;
+            } else {
+                decrypt(title, "MY EVERYTHINGG");
+                decrypt(messenger, "LIMITLESS LOVE DETECTED.");
+                btn.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
